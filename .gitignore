@@ -1,0 +1,18 @@
+# Composer bağımlılıklarını yoksay
+/vendor/
+composer.lock
+
+# Kullanıcıların yüklediği dosyaları yoksay
+/uploads/
+
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db
+
+# Geliştirme ortamı dosyaları
+.vscode/
+
+# GÜVENLİK (İsteğe bağlı ama önerilir)
+# Eğer bu REPO PUBLIC (Herkese AÇIK) ise, şifrelerinin olduğu
+# config.php dosyasını GİT'e GÖNDERME!
+/src/config.php

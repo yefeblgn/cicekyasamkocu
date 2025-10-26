@@ -1,0 +1,318 @@
+/* ===================================================================
+ * admin.css
+ * Admin Paneli Stil Dosyası
+ * =================================================================== */
+
+/* -------------------------------------------------------------------
+ * 01. Admin Kök Değişkenleri & Sıfırlama
+ * ------------------------------------------------------------------- */
+
+:root {
+    /* Admin Renk Paleti */
+    --admin-bg: #f4f7f6;
+    --admin-sidebar-bg: #2d3436; /* Koyu Sidebar */
+    --admin-sidebar-text: #dfe6e9;
+    --admin-sidebar-text-hover: #ffffff;
+    --admin-sidebar-active-bg: #007bff;
+    --admin-content-bg: #ffffff;
+    --admin-text: #2d3436;
+    --admin-border: #e0e0e0;
+}
+
+/* Temel Admin Stilleri */
+body {
+    background-color: var(--admin-bg);
+    color: var(--admin-text);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+a { text-decoration: none; }
+ul { list-style: none; padding: 0; margin: 0; }
+
+/* -------------------------------------------------------------------
+ * 02. Admin Layout (Sidebar + Ana İçerik)
+ * ------------------------------------------------------------------- */
+
+.admin-wrapper {
+    display: grid;
+    grid-template-columns: 260px 1fr; /* Sidebar ve Ana İçerik */
+    min-height: 100vh;
+}
+
+/* -------------------------------------------------------------------
+ * 03. Admin Sidebar (Sol Menü)
+ * ------------------------------------------------------------------- */
+.admin-sidebar {
+    background: var(--admin-sidebar-bg);
+    color: var(--admin-sidebar-text);
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 260px;
+    padding: 1.5rem 0;
+    overflow-y: auto;
+    transition: transform 0.3s ease-in-out;
+}
+
+.sidebar-header {
+    padding: 0 1.5rem 1.5rem 1.5rem;
+    border-bottom: 1px solid #444;
+    text-align: center;
+}
+.sidebar-header a { color: var(--admin-sidebar-text-hover); }
+.sidebar-header h3 { color: var(--admin-sidebar-text-hover); margin: 0; }
+.sidebar-header span { font-size: 0.9rem; }
+
+.admin-menu {
+    padding-top: 1rem;
+}
+.admin-menu li {
+    margin: 0.25rem 1rem;
+}
+.admin-menu a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 1.25rem;
+    color: var(--admin-sidebar-text);
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+.admin-menu a:hover {
+    background: #3a4143;
+    color: var(--admin-sidebar-text-hover);
+}
+.admin-menu li.active > a {
+    background: var(--admin-sidebar-active-bg);
+    color: var(--admin-sidebar-text-hover);
+}
+.menu-divider {
+    padding: 1.5rem 1.5rem 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #777;
+}
+
+/* -------------------------------------------------------------------
+ * 04. Admin Ana İçerik (Sağ Taraf)
+ * ------------------------------------------------------------------- */
+.admin-main-content {
+    margin-left: 260px; /* Sidebar genişliği kadar */
+    width: calc(100% - 260px);
+}
+
+.admin-header {
+    background: var(--admin-content-bg);
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--admin-border);
+    position: sticky;
+    top: 0;
+    z-index: 900;
+}
+.admin-header h1 {
+    font-size: 1.75rem;
+    margin: 0;
+}
+.admin-user-menu { display: flex; align-items: center; gap: 1rem; }
+.admin-user-menu a {
+    font-weight: 500;
+    color: var(--admin-text);
+}
+.admin-user-menu a:hover { color: var(--admin-sidebar-active-bg); }
+
+/* Ana içerik alanı (Formlar, tablolar buraya gelir) */
+.admin-content-area {
+    padding: 2rem;
+}
+
+/* -------------------------------------------------------------------
+ * 05. Admin Bileşenleri (Formlar, Tablolar, Kartlar)
+ * ------------------------------------------------------------------- */
+
+/* Dashboard Kartları (İstatistik) */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+.dashboard-card {
+    background: var(--admin-content-bg);
+    padding: 1.5rem;
+    border-radius: 8px;
+    border: 1px solid var(--admin-border);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+}
+.dashboard-card h4 {
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    color: #777;
+    margin-bottom: 0.5rem;
+}
+.dashboard-card .value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--admin-sidebar-active-bg);
+}
+
+/* Modern Admin Formları (Site Ayarları, Ürün Ekle) */
+.admin-form-container {
+    background: var(--admin-content-bg);
+    padding: 2rem;
+    border-radius: 8px;
+    border: 1px solid var(--admin-border);
+}
+.admin-form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+}
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+.form-group label {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+.form-group input[type="text"],
+.form-group input[type="email"],
+.form-group input[type="number"],
+.form-group input[type="file"],
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    background: #fdfdfd;
+    transition: all 0.3s ease;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--admin-sidebar-active-bg);
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+    background: var(--admin-content-bg);
+}
+.form-group textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+.form-group .description {
+    font-size: 0.9rem;
+    color: #777;
+    margin-top: 0.25rem;
+}
+.form-actions {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--admin-border);
+    padding-top: 1.5rem;
+    text-align: right;
+}
+.btn-admin {
+    background: var(--admin-sidebar-active-bg);
+    color: white;
+    padding: 0.8rem 1.5rem;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+.btn-admin:hover {
+    background: #0056b3;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 123, 255, 0.2);
+}
+.btn-danger {
+    background: var(--color-danger);
+}
+.btn-danger:hover { background: #b02a37; }
+
+/* Resim Önizleme (admin.js ile çalışır) */
+#cover_image_preview {
+    max-width: 300px;
+    margin-top: 1rem;
+    border-radius: 6px;
+    border: 1px solid var(--admin-border);
+    padding: 5px;
+    display: none; /* JS ile block yapılır */
+}
+#cover_image_preview[src] {
+    display: block; /* src'si olanı (mevcut resim) göster */
+}
+
+/* Modern Admin Tabloları (Ürün/Sipariş Listesi) */
+.admin-table-container {
+    background: var(--admin-content-bg);
+    border-radius: 8px;
+    border: 1px solid var(--admin-border);
+    overflow-x: auto; /* Yatayda taşarsa kaydır */
+}
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.admin-table th,
+.admin-table td {
+    padding: 1.1rem 1.25rem;
+    text-align: left;
+    border-bottom: 1px solid var(--admin-border);
+}
+.admin-table th {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    color: #777;
+    background: #fcfcfc;
+}
+.admin-table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+.actions a {
+    margin-right: 0.75rem;
+    font-weight: 600;
+}
+.actions .edit { color: var(--admin-sidebar-active-bg); }
+.actions .delete { color: var(--color-danger); }
+
+/* -------------------------------------------------------------------
+ * 06. Admin Responsive
+ * ------------------------------------------------------------------- */
+
+@media (max-width: 992px) {
+    .admin-wrapper {
+        grid-template-columns: 1fr; /* Sadece ana içeriği göster */
+    }
+    .admin-sidebar {
+        transform: translateX(-100%); /* Sidebar'ı gizle */
+        z-index: 1000;
+        box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+    }
+    .admin-main-content {
+        margin-left: 0;
+        width: 100%;
+    }
+    /* admin.js bu sınıfı ekler */
+    .admin-wrapper.sidebar-open .admin-sidebar {
+        transform: translateX(0);
+    }
+    /* Mobil menü butonu (admin-header'a eklenmeli) */
+    #admin-menu-toggle {
+        display: block;
+        /* (Stilleri buraya ekleyin - örn: burger ikonu) */
+    }
+}

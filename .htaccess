@@ -1,0 +1,17 @@
+# /cicekyasamkocu.com/.htaccess (GÜNCELLENMİŞ HALİ)
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Projenin alt klasörünü belirt
+    RewriteBase /cicekyasamkocu.com/
+
+    # Gelen istek bir dosya DEĞİLSE...
+    RewriteCond %{REQUEST_FILENAME} !-f
+    # Ve bir klasör DEĞİLSE...
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # O zaman tüm isteği index.php'ye 'url' parametresi olarak yolla
+    # (.*) yakaladığını ?url=$1 olarak ekler
+    RewriteRule ^(.*)$ index.php?url=$1 [L,QSA]
+</IfModule>
