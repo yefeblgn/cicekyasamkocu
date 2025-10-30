@@ -8,21 +8,23 @@
  * ------------------------------------------------------------------- */
 
 :root {
-    /* Renk Paleti (Modern ve Sakin) */
-    --color-primary: #007bff;     /* Ana Vurgu Rengi (Mavi) */
+    /* Renk Paleti (Modern ve Sakin) - Light Mode */
+    --color-primary: #007bff;
     --color-primary-dark: #0056b3;
-    --color-secondary: #6c757d;   /* İkincil Renk (Gri) */
-    --color-success: #28a745;     /* Başarı (Yeşil) */
-    --color-danger: #dc3545;      /* Hata (Kırmızı) */
-    --color-text: #212529;        /* Ana Metin Rengi (Koyu Gri) */
-    --color-text-light: #555;     /* İkincil Metin */
-    --color-bg: #f8f9fa;          /* Sayfa Arkaplanı (Çok Açık Gri) */
+    --color-secondary: #6c757d;
+    --color-success: #28a745;
+    --color-danger: #dc3545;
+    --color-text: #212529;
+    --color-text-light: #555;
+    --color-bg: #f8f9fa;
     --color-white: #ffffff;
-    --color-border: #dee2e6;      /* Kenarlık Rengi */
+    --color-border: #dee2e6;
+    --header-bg: #ffffff;
+    --header-shadow: 0 2px 10px rgba(0,0,0,0.05);
 
     /* Tipografi */
     --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --font-heading: 'Merriweather', 'Georgia', serif; /* Başlıklar için daha tok bir font */
+    --font-heading: 'Merriweather', 'Georgia', serif;
 
     /* Diğer Ayarlar */
     --border-radius: 8px;
@@ -30,6 +32,26 @@
     --transition-speed: 0.3s;
     --transition-timing: ease-in-out;
     --container-width: 1200px;
+    --header-height: 80px; /* Fixed header yüksekliği */
+}
+
+/* Dark Mode (body.dark-mode classı ile aktif olur) */
+body.dark-mode {
+    --color-text: #e9ecef;
+    --color-text-light: #adb5bd;
+    --color-bg: #1a1d23;
+    --color-white: #242830;
+    --color-border: #3a3f47;
+    --header-bg: #242830;
+    --header-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    --box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+}
+
+body.dark-mode .auth-container,
+body.dark-mode .product-card,
+body.dark-mode .feature-card {
+    background: var(--color-white);
+    color: var(--color-text);
 }
 
 /* Kutu Modeli (Box Model) Sıfırlaması */
@@ -42,8 +64,13 @@
 }
 
 html {
-    scroll-behavior: smooth; /* Sayfa içi linkler için yumuşak kaydırma */
+    scroll-behavior: smooth;
     font-size: 16px;
+    overflow-x: hidden; /* Yatay scroll engellensin */
+}
+
+* {
+    max-width: 100%; /* Tüm elementler ekran genişliğini aşmasın */
 }
 
 body {
@@ -51,8 +78,10 @@ body {
     background-color: var(--color-bg);
     color: var(--color-text);
     line-height: 1.7;
-    -webkit-font-smoothing: antialiased; /* Fontları daha pürüzsüz göster */
+    -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    padding-top: var(--header-height); /* Fixed header için boşluk */
+    transition: background-color var(--transition-speed), color var(--transition-speed);
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -163,10 +192,81 @@ ul, ol {
 }
 
 /* Uyarı Kutuları */
-.alert { padding: 1rem; border-radius: var(--border-radius); margin-bottom: 1rem; border: 1px solid transparent; }
-.alert-danger { background-color: #f8d7da; color: #721c24; border-color: #f5c6cb; }
-.alert-success { background-color: #d4edda; color: #155724; border-color: #c3e6cb; }
-.alert-info { background-color: #d1ecf1; color: #0c5460; border-color: #bee5eb; }
+.alert { 
+    padding: 1rem 1.5rem; 
+    border-radius: var(--border-radius); 
+    margin-bottom: 1.5rem; 
+    border: 1px solid transparent;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 14px;
+    line-height: 1.6;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.alert svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.alert strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 15px;
+}
+
+.alert p {
+    margin: 0;
+    opacity: 0.9;
+}
+
+.alert-danger { 
+    background-color: #fee; 
+    color: #c33; 
+    border-color: #fcc; 
+}
+
+.alert-success { 
+    background-color: #d4edda; 
+    color: #155724; 
+    border-color: #c3e6cb; 
+}
+
+.alert-error { 
+    background-color: #fee; 
+    color: #c33; 
+    border-color: #fcc; 
+}
+
+.alert-info { 
+    background-color: #d1ecf1; 
+    color: #0c5460; 
+    border-color: #bee5eb; 
+}
+
+/* Alert Animations */
+@keyframes slideInRight {
+    from {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOutRight {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+}
 
 /* Form Stilleri (Giriş/Kayıt) */
 .auth-container {
@@ -209,19 +309,26 @@ ul, ol {
 
 .site-header {
     width: 100%;
-    position: fixed; /* Modern sabit header */
+    position: fixed;
     top: 0;
     left: 0;
     z-index: 1000;
-    padding: 1rem 2rem;
+    padding: 0.75rem 1.5rem;
+    height: var(--header-height);
     
-    /* Webkit İsteği: Cam Efekti (Glassmorphism) */
-    background: rgba(255, 255, 255, 0.85); /* Hafif şeffaf */
-    -webkit-backdrop-filter: blur(10px); /* Arkaplanı bulanıklaştır */
+    /* Glassmorphism Effect */
+    background: var(--header-bg);
+    -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
     
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-    transition: background-color var(--transition-speed);
+    box-shadow: var(--header-shadow);
+    transition: background-color var(--transition-speed), box-shadow var(--transition-speed);
+}
+
+/* Dark Mode için header */
+body.dark-mode .site-header {
+    background: rgba(36, 40, 48, 0.98);
+    box-shadow: 0 2px 15px rgba(0,0,0,0.5);
 }
 
 .header-container {
@@ -230,17 +337,29 @@ ul, ol {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 1rem;
 }
 
-.logo img { height: 40px; }
+.logo img { height: 35px; }
 .footer-logo { height: 30px; margin-bottom: 1rem; }
 
-.main-nav ul { display: flex; gap: 1.5rem; }
+.main-nav ul { display: flex; gap: 1.25rem; }
 .main-nav a {
     font-weight: 600;
+    font-size: 0.95rem;
     color: var(--color-text-light);
     position: relative;
     padding: 0.5rem 0;
+}
+
+/* Dark Mode - Navigation */
+body.dark-mode .main-nav a {
+    color: #adb5bd;
+}
+
+body.dark-mode .main-nav a.active,
+body.dark-mode .main-nav a:hover {
+    color: #e9ecef;
 }
 /* Aktif link alt çizgisi */
 .main-nav a.active,
@@ -298,9 +417,164 @@ ul, ol {
     color: var(--color-primary);
 }
 
-.header-auth { display: flex; align-items: center; gap: 0.75rem; }
-.btn-logout { color: var(--color-secondary); font-weight: 600; }
-.btn-logout:hover { color: var(--color-danger); }
+/* Dark Mode - Dropdown Menu */
+body.dark-mode .main-nav .dropdown-menu {
+    background: #2d3238;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+body.dark-mode .main-nav .dropdown-menu a:hover {
+    background: #242830;
+    color: var(--color-primary);
+}
+
+.header-auth { 
+    display: flex; 
+    align-items: center; 
+    gap: 0.75rem; 
+}
+
+/* Modern Header Auth Buttons */
+.btn-header-auth {
+    padding: 0.6rem 1.5rem;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.btn-outline {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+    background: transparent;
+}
+
+.btn-outline:hover {
+    background: var(--color-primary);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+}
+
+.btn-solid {
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+    color: white;
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.25);
+}
+
+.btn-solid:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 123, 255, 0.35);
+}
+
+/* User Menu Dropdown */
+.user-menu-dropdown {
+    position: relative;
+}
+
+.user-menu-trigger {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 1rem;
+    background: transparent;
+    border: 2px solid var(--color-border);
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: var(--color-text);
+}
+
+.user-menu-trigger:hover {
+    border-color: var(--color-primary);
+    background: rgba(0, 123, 255, 0.05);
+}
+
+/* Dark Mode - User Menu Trigger */
+body.dark-mode .user-menu-trigger {
+    border-color: #3a3f47;
+}
+
+body.dark-mode .user-menu-trigger:hover {
+    border-color: var(--color-primary);
+    background: rgba(102, 126, 234, 0.1);
+}
+
+.user-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.user-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.user-menu-content {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    min-width: 220px;
+    background: var(--color-white);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    padding: 0.5rem 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    z-index: 1000;
+}
+
+.user-menu-dropdown:hover .user-menu-content {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.user-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1.25rem;
+    color: var(--color-text);
+    transition: all 0.2s ease;
+}
+
+.user-menu-item:hover {
+    background: var(--color-bg);
+    color: var(--color-primary);
+}
+
+.user-menu-item svg {
+    width: 16px;
+    height: 16px;
+    opacity: 0.7;
+}
+
+.user-menu-divider {
+    height: 1px;
+    background: var(--color-border);
+    margin: 0.5rem 0;
+}
+
+.user-menu-logout {
+    color: var(--color-danger);
+}
+
+.user-menu-logout:hover {
+    background: rgba(220, 53, 69, 0.1);
+    color: var(--color-danger);
+}
 
 /* Mobil Menü Butonu (CSS Burger) */
 #mobile-menu-toggle {
@@ -619,7 +893,20 @@ span.price { color: var(--color-success); } /* Demo 'Ücretsiz' için */
 @media (max-width: 992px) {
     /* Mobil Menü'yü Aktif Et */
     #mobile-menu-toggle { display: block; }
-    .header-auth { display: none; } /* Butonları menü içine taşı (JS ile) veya gizle */
+    
+    /* Header Auth - Mobilde Gizlenmez, Sadece Küçülür */
+    .header-auth {
+        gap: 0.5rem;
+    }
+    
+    .user-name {
+        display: none; /* Mobilde sadece avatar göster */
+    }
+    
+    .btn-header-auth {
+        padding: 0.5rem 1rem;
+        font-size: 0.85rem;
+    }
     
     .main-nav {
         position: fixed;
@@ -675,4 +962,118 @@ span.price { color: var(--color-success); } /* Demo 'Ücretsiz' için */
         font-weight: 700;
         color: var(--color-text);
     }
+}
+
+/* -------------------------------------------------------------------
+ * 99. Theme Toggle Button (Dark/Light Mode)
+ * ------------------------------------------------------------------- */
+.btn-icon {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-speed);
+    color: var(--color-text);
+    min-width: 40px;
+    min-height: 40px;
+}
+
+.btn-icon:hover {
+    background: rgba(0,0,0,0.05);
+    transform: scale(1.05);
+}
+
+.btn-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+/* Dark Mode için ikon butonları */
+body.dark-mode .btn-icon {
+    color: var(--color-text);
+}
+
+body.dark-mode .btn-icon:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--color-primary);
+}
+
+/* -------------------------------------------------------------------
+ * 100. Shopping Cart Product Actions
+ * ------------------------------------------------------------------- */
+.product-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 0 15px 15px 15px;
+}
+
+.btn-add-to-cart {
+    flex: 1;
+    padding: 12px 20px;
+    background: linear-gradient(135deg, #0984e3, #00b894);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-add-to-cart:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(9, 132, 227, 0.4);
+}
+
+.btn-add-to-cart:active {
+    transform: translateY(0);
+}
+
+.btn-buy-now-small {
+    padding: 12px 20px;
+    background: white;
+    color: #0984e3;
+    border: 2px solid #0984e3;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+.btn-buy-now-small:hover {
+    background: #0984e3;
+    color: white;
+}
+
+/* Dark Mode */
+body.dark-mode .btn-buy-now-small {
+    background: #242830;
+    color: #0984e3;
+    border-color: #0984e3;
+}
+
+body.dark-mode .btn-buy-now-small:hover {
+    background: #0984e3;
+    color: white;
+}
+
+.theme-icon {
+    width: 22px;
+    height: 22px;
+    transition: transform var(--transition-speed);
+}
+
+.btn-icon:hover .theme-icon {
+    transform: rotate(20deg) scale(1.1);
 }

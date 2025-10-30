@@ -18,7 +18,10 @@ if (!Core\Auth::isAdmin()) {
     <title><?php echo htmlspecialchars($title ?? 'Admin Paneli'); ?> - <?php echo APP_NAME; ?></title>
     
     <link rel="stylesheet" href="<?php echo SITE_URL; ?>/public/assets/css/admin.css">
+    <link rel="stylesheet" href="<?php echo SITE_URL; ?>/public/assets/css/admin-dashboard.css">
     
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     </head>
 <body>
 
@@ -52,6 +55,7 @@ if (!Core\Auth::isAdmin()) {
             </footer>
 
         </div> </div> <script src="<?php echo SITE_URL; ?>/public/assets/js/admin.js"></script>
+    <script src="<?php echo SITE_URL; ?>/public/assets/js/admin-dashboard.js"></script>
 
 </body>
 </html>

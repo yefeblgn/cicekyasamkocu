@@ -3,6 +3,33 @@
 // $title ve $products değişkenleri AccountController'dan geliyor.
 ?>
 
+<?php if (isset($_GET['payment']) && $_GET['payment'] === 'success'): ?>
+    <script>
+        // Başarılı ödeme sonrası konfeti animasyonu
+        document.addEventListener('DOMContentLoaded', function() {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-success';
+            alertDiv.style.cssText = 'position:fixed;top:20px;right:20px;z-index:10000;animation:slideInRight 0.5s ease;';
+            alertDiv.innerHTML = `
+                <svg width="24" height="24" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                </svg>
+                <div>
+                    <strong>🎉 Ödeme Başarılı!</strong>
+                    <p>Satın aldığınız ürün kütüphanenize eklendi. Hemen izlemeye başlayabilirsiniz!</p>
+                </div>
+            `;
+            document.body.appendChild(alertDiv);
+            
+            // 5 saniye sonra kaldır
+            setTimeout(function() {
+                alertDiv.style.animation = 'slideOutRight 0.5s ease';
+                setTimeout(() => alertDiv.remove(), 500);
+            }, 5000);
+        });
+    </script>
+<?php endif; ?>
+
 <style>
     /* Bu stilleri /public/assets/css/style.css dosyanıza taşıyabilirsiniz */
     .account-container { max-width: 1000px; margin: 2rem auto; padding: 2rem; background: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }

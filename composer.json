@@ -10,7 +10,8 @@
     ],
     "require": {
         "php": ">=8.0",
-        "iyzico/iyzipay-php": "^2.0"
+        "iyzico/iyzipay-php": "^2.0",
+        "phpmailer/phpmailer": "^7.0"
     },
     "autoload": {
         "psr-4": {

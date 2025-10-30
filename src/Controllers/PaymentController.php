@@ -154,7 +154,47 @@ class PaymentController extends Controller {
             // 2. Kullanıcıya ürün erişim hakkı ver (user_purchases)
             $orderModel->grantPurchaseAccess($orderId);
             
-            // 3. Başarı sayfasına (Kütüphane) yönlendir
+            // 3. Order confirmation email gönder
+            try {
+                $order = $orderModel->findById($orderId);
+                if ($order) {
+                    $emailService = new \App\Services\EmailService();
+                    
+                    // Sipariş kalemlerini ve ürün bilgilerini al
+                    $orderItems = $orderModel->getOrderItems($orderId);
+                    $productModel = $this->loadModel('Product');
+                    
+                    $items = [];
+                    foreach ($orderItems as $item) {
+                        $product = $productModel->findById((int)$item['product_id']);
+                        if ($product) {
+                            $items[] = [
+                                'title' => $product['title'],
+                                'type' => $product['type'],
+                                'price' => $item['price_at_purchase']
+                            ];
+                        }
+                    }
+                    
+                    // Sipariş detaylarını hazırla
+                    $orderDetails = [
+                        'order_id' => $orderId,
+                        'items' => $items,
+                        'total' => $order['total_amount']
+                    ];
+                    
+                    $emailService->sendOrderConfirmationEmail(
+                        $order['customer_email'],
+                        $order['customer_name'],
+                        $orderDetails
+                    );
+                }
+            } catch (\Exception $e) {
+                // Email gönderimi başarısız olsa bile sipariş tamamlanır
+                error_log('Order confirmation email failed for Order #' . $orderId . ': ' . $e->getMessage());
+            }
+            
+            // 4. Başarı sayfasına (Kütüphane) yönlendir
             $this->redirect('/account/library?payment=success');
             
         } else {
@@ -164,7 +204,7 @@ class PaymentController extends Controller {
             $orderModel->updateOrderStatus($orderId, 'failed', $checkoutForm->getPaymentId());
             
             // 2. Başarısız sayfasına (Mağaza) yönlendir
-            $this.redirect('/store?payment=failed');
+            $this->redirect('/store?payment=failed');
         }
     }
 }

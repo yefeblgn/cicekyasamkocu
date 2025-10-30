@@ -12,22 +12,28 @@
         if (isset($_GET['error'])):
             $errorMsg = 'Kayıt başarısız. Lütfen tekrar deneyin.';
             switch ($_GET['error']) {
-                case 'validation':
-                    $errorMsg = 'Lütfen tüm alanları doğru doldurduğunuzdan emin olun.';
+                case 'empty_fields':
+                    $errorMsg = 'Lütfen tüm alanları doldurun.';
+                    break;
+                case 'invalid_email':
+                    $errorMsg = 'Geçersiz e-posta adresi.';
                     break;
                 case 'password_length':
-                    $errorMsg = 'Şifreniz en az 6 karakter olmalıdır.';
+                    $errorMsg = 'Şifre en az 6 karakter olmalıdır.';
                     break;
-                case 'password_match': // (Controller'a eklemiştik)
+                case 'password_match':
                     $errorMsg = 'Şifreler uyuşmuyor.';
                     break;
                 case 'email_exists':
                     $errorMsg = 'Bu e-posta adresi zaten kayıtlı.';
                     break;
+                case 'dberror':
+                    $errorMsg = 'Veritabanı hatası. Lütfen tekrar deneyin.';
+                    break;
             }
         ?>
             <div class="alert alert-danger">
-                <?php echo $errorMsg; ?>
+                <?php echo htmlspecialchars($errorMsg); ?>
             </div>
         <?php endif; ?>
 

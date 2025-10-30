@@ -48,15 +48,48 @@
         <h2><?php echo htmlspecialchars($title); ?></h2>
         
         <?php
+        // Başarı mesajlarını göster
+        if (isset($_GET['success'])):
+            $successMsg = '';
+            switch ($_GET['success']) {
+                case 'password_reset':
+                    $successMsg = '✅ Şifreniz başarıyla güncellendi! Artık yeni şifrenizle giriş yapabilirsiniz.';
+                    break;
+            }
+            if ($successMsg):
+        ?>
+            <div class="alert" style="background: #f0fff4; color: #276749; border: 1px solid #9ae6b4;">
+                <?php echo htmlspecialchars($successMsg); ?>
+            </div>
+        <?php 
+            endif;
+        endif; 
+        ?>
+        
+        <?php
         // AuthController'dan yönlendirilen hata mesajlarını yakala
         if (isset($_GET['error'])):
             $errorMsg = 'Giriş başarısız. Lütfen bilgilerinizi kontrol edin.';
-            if ($_GET['error'] == '1') {
-                $errorMsg = 'Kullanıcı adı veya şifre hatalı.';
+            switch ($_GET['error']) {
+                case 'empty_fields':
+                    $errorMsg = 'Lütfen tüm alanları doldurun.';
+                    break;
+                case 'invalid_email':
+                    $errorMsg = 'Geçersiz e-posta adresi.';
+                    break;
+                case 'wrong_credentials':
+                    $errorMsg = 'E-posta veya şifre hatalı.';
+                    break;
+                case 'invalid_token':
+                    $errorMsg = '❌ Geçersiz sıfırlama bağlantısı.';
+                    break;
+                case 'invalid_or_expired_token':
+                    $errorMsg = '❌ Sıfırlama bağlantısı geçersiz veya süresi dolmuş. Lütfen yeni bir bağlantı talep edin.';
+                    break;
             }
         ?>
             <div class="alert alert-danger">
-                <?php echo $errorMsg; ?>
+                <?php echo htmlspecialchars($errorMsg); ?>
             </div>
         <?php endif; ?>
         
@@ -68,6 +101,9 @@
         <div class="auth-form-group">
             <label for="password">Şifre</label>
             <input type="password" id="password" name="password" required>
+            <div style="text-align: right; margin-top: 0.5rem;">
+                <a href="<?php echo SITE_URL; ?>/forgot-password" style="color: #667eea; font-size: 0.9rem; text-decoration: none;">Şifremi Unuttum?</a>
+            </div>
         </div>
         
         <button type="submit" class="btn btn-primary">Giriş Yap</button>

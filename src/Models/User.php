@@ -81,4 +81,45 @@ class User {
         $stmt = $this->db->query("SELECT user_id, first_name, last_name, email, role, created_at FROM users ORDER BY created_at DESC");
         return $stmt->fetchAll();
     }
+    
+    /**
+     * Kullanıcı profil bilgilerini günceller.
+     * @param int $userId
+     * @param string $firstName
+     * @param string $lastName
+     * @param string $email
+     * @param string $phone
+     * @return bool
+     */
+    public function updateProfile(int $userId, string $firstName, string $lastName, string $email, string $phone = ''): bool {
+        try {
+            $stmt = $this->db->prepare(
+                "UPDATE users SET first_name = ?, last_name = ?, email = ?, phone = ? WHERE user_id = ?"
+            );
+            return $stmt->execute([$firstName, $lastName, $email, $phone, $userId]);
+        } catch (\PDOException $e) {
+            return false;
+        }
+    }
+    
+    /**
+     * Kullanıcı şifresini değiştirir.
+     * @param int $userId
+     * @param string $newPassword
+     * @return bool
+     */
+    public function changePassword(int $userId, string $newPassword): bool {
+        $passwordHash = password_hash($newPassword, PASSWORD_BCRYPT);
+        
+        if (!$passwordHash) {
+            return false;
+        }
+        
+        try {
+            $stmt = $this->db->prepare("UPDATE users SET password_hash = ? WHERE user_id = ?");
+            return $stmt->execute([$passwordHash, $userId]);
+        } catch (\PDOException $e) {
+            return false;
+        }
+    }
 }

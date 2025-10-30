@@ -11,7 +11,7 @@ declare(strict_types=1);
 /**
  * 'site_content' tablosundan bir ayarı hızlıca çeker.
  * Verimlilik için tüm ayarları bir statik değişkende saklar (sayfa başına sadece 1 DB sorgusu yapar).
- * * @param string $key Çekilecek ayarın anahtarı (örn: 'site_logo_url')
+ * @param string $key Çekilecek ayarın anahtarı (örn: 'site_logo_url')
  * @param string $default Bulunamazsa dönecek varsayılan değer
  * @return string (Güvenlik için htmlspecialchars() uygulanmış)
  */
@@ -30,12 +30,20 @@ function get_content(string $key, string $default = ''): string {
             $contentCache = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
         } catch (\Exception $e) {
             $contentCache = []; // Hata olursa boş dizi ata
-            // (Burada hatayı loglamak iyi bir fikir olabilir)
+            error_log("get_content() hatası: " . $e->getMessage());
         }
     }
     
-    // Değeri cache'den al ve güvenlik için escape'le
-    return htmlspecialchars($contentCache[$key] ?? $default);
+    // Değeri cache'den al
+    $value = $contentCache[$key] ?? $default;
+    
+    // Eğer boşsa veya null ise default kullan
+    if (empty($value) && !empty($default)) {
+        $value = $default;
+    }
+    
+    // Güvenlik için escape'le
+    return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 }
 
 /**
@@ -75,4 +83,132 @@ function set_active_link(string $uri): string {
     $currentUri = empty($currentUri) ? '/' : $currentUri;
     
     return ($currentUri == $uri) ? 'active' : '';
+}
+
+/**
+ * Placeholder görsel URL'i döndürür (eğer görsel boş veya null ise)
+ * @param string|null $imageUrl Kontrol edilecek görsel URL'i
+ * @param string $type Görsel tipi ('cover', 'avatar', 'logo')
+ * @return string
+ */
+function get_image_or_placeholder(?string $imageUrl, string $type = 'cover'): string {
+    // Eğer URL boş veya null değilse, onu kullan
+    if (!empty($imageUrl)) {
+        return htmlspecialchars($imageUrl, ENT_QUOTES, 'UTF-8');
+    }
+    
+    // Boşsa placeholder döndür
+    $placeholders = [
+        'cover' => SITE_URL . '/assets/images/placeholder-cover.jpg',
+        'avatar' => SITE_URL . '/assets/images/default-avatar.png',
+        'logo' => SITE_URL . '/assets/images/logo.svg',
+        'video' => SITE_URL . '/assets/images/placeholder-video.jpg',
+        'ebook' => SITE_URL . '/assets/images/placeholder-ebook.jpg',
+    ];
+    
+    return $placeholders[$type] ?? $placeholders['cover'];
+}
+
+/**
+ * Metin kısaltır ve sonuna '...' ekler
+ * @param string $text Kısaltılacak metin
+ * @param int $limit Karakter limiti
+ * @return string
+ */
+function truncate_text(string $text, int $limit = 150): string {
+    if (mb_strlen($text) <= $limit) {
+        return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+    }
+    
+    $truncated = mb_substr($text, 0, $limit);
+    return htmlspecialchars($truncated, ENT_QUOTES, 'UTF-8') . '...';
+}
+
+/**
+ * Fiyatı Türk Lirası formatında gösterir
+ * @param float $price Fiyat
+ * @return string
+ */
+function format_price(float $price): string {
+    return number_format($price, 2, ',', '.') . ' TL';
+}
+
+/**
+ * Tarihi Türkçe formatta gösterir
+ * @param string $date Tarih (Y-m-d H:i:s formatında)
+ * @param bool $withTime Saat gösterilsin mi?
+ * @return string
+ */
+function format_date(string $date, bool $withTime = false): string {
+    $timestamp = strtotime($date);
+    if ($withTime) {
+        return date('d.m.Y H:i', $timestamp);
+    }
+    return date('d.m.Y', $timestamp);
+}
+
+/**
+ * Flash mesaj ayarlar (başarı, hata, bilgi)
+ * @param string $type 'success', 'error', 'info'
+ * @param string $message Mesaj metni
+ */
+function set_flash_message(string $type, string $message): void {
+    $_SESSION['flash_message'] = [
+        'type' => $type,
+        'message' => $message
+    ];
+}
+
+/**
+ * Flash mesajı gösterir ve siler
+ * @return string HTML
+ */
+function show_flash_message(): string {
+    if (!isset($_SESSION['flash_message'])) {
+        return '';
+    }
+    
+    $flash = $_SESSION['flash_message'];
+    unset($_SESSION['flash_message']);
+    
+    $alertClass = 'alert-info';
+    if ($flash['type'] === 'success') $alertClass = 'alert-success';
+    if ($flash['type'] === 'error') $alertClass = 'alert-danger';
+    
+    return sprintf(
+        '<div class="alert %s" role="alert">%s</div>',
+        $alertClass,
+        htmlspecialchars($flash['message'], ENT_QUOTES, 'UTF-8')
+    );
+}
+
+/**
+ * CSRF token oluşturur
+ * @return string
+ */
+function generate_csrf_token(): string {
+    if (!isset($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+/**
+ * CSRF token doğrular
+ * @param string $token Gelen token
+ * @return bool
+ */
+function verify_csrf_token(string $token): bool {
+    return isset($_SESSION['csrf_token']) && hash_equals($_SESSION['csrf_token'], $token);
+}
+
+/**
+ * Debug için var_dump'ı güzel gösterir
+ * @param mixed $data Debug edilecek veri
+ */
+function dd($data): void {
+    echo '<pre style="background:#1e1e1e;color:#dcdcdc;padding:15px;border-radius:8px;overflow:auto;">';
+    var_dump($data);
+    echo '</pre>';
+    die();
 }

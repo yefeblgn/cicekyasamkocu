@@ -7,6 +7,38 @@
 // Tüm DOM yüklendiğinde bu fonksiyonu çalıştır
 document.addEventListener('DOMContentLoaded', function() {
 
+    // --- 0. Theme Toggle (Dark/Light Mode) ---
+    const themeToggle = document.getElementById('theme-toggle');
+    const sunIcon = document.querySelector('.theme-icon.sun');
+    const moonIcon = document.querySelector('.theme-icon.moon');
+    
+    // LocalStorage'dan tema tercihini oku
+    const currentTheme = localStorage.getItem('theme') || 'light';
+    
+    // Sayfa yüklendiğinde temayı uygula
+    if (currentTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        if (sunIcon) sunIcon.style.display = 'none';
+        if (moonIcon) moonIcon.style.display = 'block';
+    }
+    
+    // Theme toggle butonuna tıklandığında
+    if (themeToggle) {
+        themeToggle.addEventListener('click', function() {
+            document.body.classList.toggle('dark-mode');
+            
+            // İkonları değiştir
+            const isDark = document.body.classList.contains('dark-mode');
+            if (sunIcon && moonIcon) {
+                sunIcon.style.display = isDark ? 'none' : 'block';
+                moonIcon.style.display = isDark ? 'block' : 'none';
+            }
+            
+            // Tercihi localStorage'a kaydet
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+    }
+
     // --- 1. Mobil Menü Toggle ---
     const menuToggle = document.getElementById('mobile-menu-toggle');
     const mainNav = document.querySelector('.main-nav');

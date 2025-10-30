@@ -13,46 +13,32 @@
 */
 ?>
 
-<style>
-#preloader {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: #ffffff; /* Veya sitenizin arkaplan rengi */
-    z-index: 9999;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    transition: opacity 0.5s ease-out, visibility 0.5s ease-out;
-}
-#preloader.loaded {
-    opacity: 0;
-    visibility: hidden;
-}
-/* Basit bir dönen spinner animasyonu */
-.loader-spinner {
-    border: 5px solid #f3f3f3; /* Light grey */
-    border-top: 5px solid #007bff; /* Mavi (site rengin) */
-    border-radius: 50%;
-    width: 50px;
-    height: 50px;
-    animation: spin 1s linear infinite;
-}
-#preloader p {
-    margin-top: 1rem;
-    font-size: 1.1rem;
-    color: #333;
-}
-@keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-}
-</style>
-
+<!-- Modern Minimal Preloader -->
 <div id="preloader">
-    <div class="loader-spinner"></div>
-    <p>Yükleniyor...</p>
+    <div class="preloader-content">
+        <!-- Logo Animasyonu (opsiyonel) -->
+        <div class="preloader-logo">
+            <svg width="80" height="80" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="45" stroke="url(#gradient1)" stroke-width="3" fill="none" opacity="0.3"/>
+                <path d="M50 10 A40 40 0 0 1 90 50" stroke="url(#gradient1)" stroke-width="6" stroke-linecap="round" fill="none">
+                    <animateTransform attributeName="transform" type="rotate" from="0 50 50" to="360 50 50" dur="1.5s" repeatCount="indefinite"/>
+                </path>
+                <defs>
+                    <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#007bff;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#0056b3;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+        
+        <!-- Loading Dots -->
+        <div class="preloader-dots">
+            <div class="preloader-dot"></div>
+            <div class="preloader-dot"></div>
+            <div class="preloader-dot"></div>
+        </div>
+        
+        <p>Yükleniyor...</p>
+    </div>
 </div>

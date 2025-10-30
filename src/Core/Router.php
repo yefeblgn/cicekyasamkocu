@@ -34,22 +34,63 @@ class Router {
 
     /**
      * Gelen isteği analiz eder ve ilgili rotayı çalıştırır.
-     */
-
-/**
-     * Gelen isteği analiz eder ve ilgili rotayı çalıştırır.
-     * .htaccess'ten gelen ?url= parametresini okur.
+     * Plesk Windows IIS için REQUEST_URI kullanır.
      */
     public function resolve() {
         
-        // Yolu, .htaccess'ten gelen 'url' parametresinden al
-        $uri = $_GET['url'] ?? '/';
+        // REQUEST_URI'yi al (Plesk Windows IIS için)
+        $requestUri = $_SERVER['REQUEST_URI'] ?? '/';
+        
+        // Query string varsa ayır (örn: /store?type=video -> /store)
+        $uri = parse_url($requestUri, PHP_URL_PATH);
+        
+        // Null kontrolü
+        if ($uri === null) {
+            $uri = '/';
+        }
+        
+        // index.php'yi temizle (eğer URL'de varsa)
+        $uri = str_replace('/index.php', '', $uri);
+        
+        // Boş ise ana sayfa
+        if (empty($uri) || $uri === '') {
+            $uri = '/';
+        }
         
         // Başındaki ve sonundaki / işaretlerini temizle
-        $uri = trim($uri, '/');
+        $uri = '/' . trim($uri, '/');
         
-        // Başına tekrar / ekle (anasayfa '' ise '/' olur, /login ise /login olur)
-        $uri = '/' . $uri;
+        // Eğer sadece / ise olduğu gibi bırak
+        if ($uri === '//') {
+            $uri = '/';
+        }
+        
+        // DEBUG MODU: Router bilgisi göster
+        if (defined('DEBUG_MODE') && DEBUG_MODE && isset($_GET['debug'])) {
+            echo "<pre style='background:#f0f0f0;padding:15px;border:2px solid #333;'>";
+            echo "<b>🔍 ROUTER DEBUG (Plesk Windows IIS):</b>\n";
+            echo "REQUEST_URI: {$requestUri}\n";
+            echo "Parsed URI: {$uri}\n";
+            echo "Request Method: " . $_SERVER['REQUEST_METHOD'] . "\n";
+            echo "\n<b>GET Parameters:</b>\n";
+            print_r($_GET);
+            echo "\n<b>POST Parameters:</b>\n";
+            print_r($_POST);
+            echo "\n<b>Available GET Routes:</b>\n";
+            print_r(array_keys($this->routes['GET']));
+            echo "\n<b>Available POST Routes:</b>\n";
+            print_r(array_keys($this->routes['POST']));
+            echo "</pre>";
+        }
+
+        // Statik dosyalara (CSS, JS, resimler) doğrudan erişim varsa Router'ı atla
+        // Bu sayede /assets/css/style.css gibi dosyalar normal şekilde yüklenebilir
+        $staticExtensions = ['css', 'js', 'jpg', 'jpeg', 'png', 'gif', 'svg', 'webp', 'woff', 'woff2', 'ttf', 'eot', 'ico'];
+        $extension = pathinfo($uri, PATHINFO_EXTENSION);
+        if (in_array(strtolower($extension), $staticExtensions)) {
+            // Statik dosya ise Router'ı atla, 404 ver
+            return;
+        }
 
         $method = $_SERVER['REQUEST_METHOD'];
 

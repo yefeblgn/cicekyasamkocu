@@ -19,10 +19,120 @@ class AccountController extends Controller {
     }
 
     /**
-     * Hesap anasayfası, kütüphaneye yönlendirir.
+     * Hesap anasayfası - Profil sayfası
      */
     public function index() {
-        $this->redirect('/account/library');
+        $user = Auth::user();
+        
+        $this->render('account/profile', [
+            'title' => 'Profilim',
+            'user' => $user
+        ], 'main');
+    }
+    
+    /**
+     * Profil güncelleme işlemi (POST)
+     */
+    public function updateProfile() {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect('/account');
+            return;
+        }
+        
+        $userModel = $this->loadModel('User');
+        $userId = Auth::id();
+        
+        $firstName = trim($_POST['first_name'] ?? '');
+        $lastName = trim($_POST['last_name'] ?? '');
+        $email = trim($_POST['email'] ?? '');
+        $phone = trim($_POST['phone'] ?? '');
+        
+        // Validasyon
+        if (empty($firstName) || empty($lastName) || empty($email)) {
+            set_flash_message('error', 'Lütfen tüm zorunlu alanları doldurun.');
+            $this->redirect('/account');
+            return;
+        }
+        
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            set_flash_message('error', 'Geçersiz e-posta adresi.');
+            $this->redirect('/account');
+            return;
+        }
+        
+        // Email başka kullanıcıda var mı?
+        $existingUser = $userModel->findByEmail($email);
+        if ($existingUser && $existingUser['user_id'] != $userId) {
+            set_flash_message('error', 'Bu e-posta adresi başka bir kullanıcı tarafından kullanılıyor.');
+            $this->redirect('/account');
+            return;
+        }
+        
+        // Güncelle
+        $success = $userModel->updateProfile($userId, $firstName, $lastName, $email, $phone);
+        
+        if ($success) {
+            set_flash_message('success', 'Profiliniz başarıyla güncellendi.');
+        } else {
+            set_flash_message('error', 'Profil güncellenirken bir hata oluştu.');
+        }
+        
+        $this->redirect('/account');
+    }
+    
+    /**
+     * Şifre değiştirme işlemi (POST)
+     */
+    public function changePassword() {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect('/account');
+            return;
+        }
+        
+        $userModel = $this->loadModel('User');
+        $userId = Auth::id();
+        
+        $currentPassword = $_POST['current_password'] ?? '';
+        $newPassword = $_POST['new_password'] ?? '';
+        $confirmPassword = $_POST['confirm_password'] ?? '';
+        
+        // Validasyon
+        if (empty($currentPassword) || empty($newPassword) || empty($confirmPassword)) {
+            set_flash_message('error', 'Lütfen tüm alanları doldurun.');
+            $this->redirect('/account');
+            return;
+        }
+        
+        if (strlen($newPassword) < 6) {
+            set_flash_message('error', 'Yeni şifre en az 6 karakter olmalıdır.');
+            $this->redirect('/account');
+            return;
+        }
+        
+        if ($newPassword !== $confirmPassword) {
+            set_flash_message('error', 'Yeni şifreler uyuşmuyor.');
+            $this->redirect('/account');
+            return;
+        }
+        
+        // Mevcut şifreyi doğrula
+        $user = $userModel->findById($userId);
+        if (!password_verify($currentPassword, $user['password_hash'])) {
+            set_flash_message('error', 'Mevcut şifreniz yanlış.');
+            $this->redirect('/account');
+            return;
+        }
+        
+        // Şifreyi güncelle
+        $success = $userModel->changePassword($userId, $newPassword);
+        
+        if ($success) {
+            set_flash_message('success', 'Şifreniz başarıyla değiştirildi.');
+        } else {
+            set_flash_message('error', 'Şifre değiştirme sırasında bir hata oluştu.');
+        }
+        
+        $this->redirect('/account');
     }
 
     /**
